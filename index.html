@@ -32,6 +32,14 @@
     if (!navigator.onLine) document.body.classList.add('offline');
     addEventListener('online', () => location.reload());
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    // Az app „Frissítés” gombja innen kéri az újratöltést (az app a Google-keretben nem tudja ezt az oldalt újratölteni)
+    addEventListener('message', e => {
+      let host = '';
+      try { host = new URL(e.origin).hostname; } catch (err) {}
+      if (e.data !== 'szecso-frissites' || !host.endsWith('.googleusercontent.com')) return;
+      if (e.source) e.source.postMessage('szecso-frissites-ok', '*');
+      location.reload();
+    });
   </script>
 </body>
 </html>
